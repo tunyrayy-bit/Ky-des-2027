@@ -1,0 +1,6 @@
+{
+  "name": "KY-DES 2027 Attendance Flyer",
+  "description": "Generate your personalised KY-DES 2027 attendance flyer with the official Kwara Progressive Youth Forum logo and share it with your network.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

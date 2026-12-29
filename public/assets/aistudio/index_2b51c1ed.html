@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KY-DES 2027 | I Am Attending Campaign</title>
+<style>
+:root{--navy:#244b38;--navy2:#38634a;--gold:#c5a66a;--cream:#f7f8ef;--muted:#647c6c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at 15% 10%,#c9dfc8 0,transparent 34%),linear-gradient(135deg,#edf5e9,#dcebdc 60%,#c8ddca);color:#173b2b;min-height:100vh}
+header{padding:30px 18px 14px;text-align:center}
+.eyebrow{letter-spacing:3px;text-transform:uppercase;color:#6d8e70;font-size:12px;font-weight:700}
+h1{font-size:clamp(27px,5vw,42px);margin:10px 0 8px}
+header p{color:#506b59;margin:0 auto;max-width:650px;line-height:1.5}
+main{width:min(1100px,94%);margin:22px auto 50px;display:grid;grid-template-columns:minmax(270px,370px) 1fr;gap:24px;align-items:start}
+.panel,.preview-wrap{background:rgba(255,255,255,.72);border:1px solid rgba(83,119,88,.20);border-radius:20px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+.panel h2{font-size:18px;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:700;color:#294b35;margin:15px 0 7px}
+input[type=text],input[type=file]{width:100%;padding:12px;border-radius:10px;border:1px solid #a9bea8;background:#f8fbf5;color:#203c2a}
+input[type=file]{font-size:12px}
+.hint{font-size:12px;color:#607765;line-height:1.5;margin-top:6px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+button{border:0;border-radius:11px;padding:13px 14px;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(100deg,#efc968,#d99b35);color:#17213c}
+.secondary{background:#e1ebdf;color:#294b35;border:1px solid #a9bea8}
+button:disabled{opacity:.5;cursor:not-allowed}
+.preview-wrap{text-align:center}
+.preview-wrap h2{font-size:18px;margin:0 0 14px}
+.canvas-shell{width:min(100%,440px);margin:0 auto;background:#0b1630;border-radius:14px;overflow:hidden;box-shadow:0 15px 40px #0006}
+canvas{display:block;width:100%;height:auto}
+.preview-note{font-size:12px;color:#607765;line-height:1.5;margin:14px auto 0;max-width:460px}
+.footer{text-align:center;color:#607765;font-size:12px;padding:0 16px 30px}
+@media(max-width:760px){main{grid-template-columns:1fr}.preview-wrap{order:2}.panel{order:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Kwara Progressive Youth Forum presents</div>
+  <h1>KY-DES 2027 Attendance Flyer</h1>
+  <p>Don't just attend. Be part of the movement. Generate your KY-DES 2027 attendance flyer, share it with your network and let everyone know that you are part of the conversation shaping Kwara's democratic future.</p>
+</header>
+<main>
+<section class="panel">
+  <h2>Personalise your flyer</h2>
+  <label for="attendee">Your full name</label>
+  <input id="attendee" type="text" maxlength="48" placeholder="Enter your name">
+  <label for="photo">Upload your photograph</label>
+  <input id="photo" type="file" accept="image/*">
+  <div class="hint">Choose a clear portrait or head-and-shoulders photograph. Your image is processed in your browser and is not uploaded to a server.</div>
+  <label for="logo">Official KPYF logo (optional)</label>
+  <input id="logo" type="file" accept="image/*">
+  <div class="hint">Upload the official logo to replace the KPYF text mark on the flyer.</div>
+  <div class="actions">
+    <button class="primary" id="generate">Generate flyer</button>
+    <button class="secondary" id="download" disabled>Download PNG</button>
+  </div>
+  <button class="secondary" id="share" style="width:100%;margin-top:10px" disabled>Share flyer</button>
+  <p class="hint" id="status" aria-live="polite">Enter your name and upload a photograph to begin.</p>
+</section>
+<section class="preview-wrap">
+  <h2>Your flyer preview</h2>
+  <div class="canvas-shell"><canvas id="flyer" width="1080" height="1350"></canvas></div>
+  <p class="preview-note">The generated design is a social-media-ready portrait flyer. You can regenerate it whenever you change the name or photograph.</p>
+</section>
+</main>
+<div class="footer">Don't just attend. Be part of the movement. · Together for a Greater Kwara</div>
+<script>
+const canvas=document.getElementById('flyer'),ctx=canvas.getContext('2d');
+const nameInput=document.getElementById('attendee'),photoInput=document.getElementById('photo'),logoInput=document.getElementById('logo');
+const downloadBtn=document.getElementById('download'),shareBtn=document.getElementById('share'),statusEl=document.getElementById('status');
+let photo=null,logo=null,generated=false;
+function loadImage(file){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=URL.createObjectURL(file)})}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function cover(img,x,y,w,h){const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.save();ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.min(w,h)/2,0,Math.PI*2);ctx.clip();ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);ctx.restore()}
+function wrapText(text,x,y,maxWidth,lineHeight,font,color,align='center'){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;let words=text.split(' '),line='',yy=y;for(let n=0;n<words.length;n++){let test=line+words[n]+' ';if(ctx.measureText(test).width>maxWidth&&n>0){ctx.fillText(line.trim(),x,yy);line=words[n]+' ';yy+=lineHeight}else line=test}ctx.fillText(line.trim(),x,yy);return yy}
+function draw(){
+ const W=1080,H=1350;
+ let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#edf5e9');g.addColorStop(.55,'#cfe2ce');g.addColorStop(1,'#a9c6ad');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // decorative glows and geometry
+ let glow=ctx.createRadialGradient(540,520,30,540,520,560);glow.addColorStop(0,'rgba(101,145,107,.34)');glow.addColorStop(1,'rgba(101,145,107,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(87,125,91,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(540,590,405,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(540,590,425,0,Math.PI*2);ctx.stroke();
+ // top logo/identity
+ if(logo){ctx.save();ctx.beginPath();ctx.arc(540,92,48,0,Math.PI*2);ctx.clip();ctx.drawImage(logo,492,44,96,96);ctx.restore()}
+ else{ctx.fillStyle='#b69a60';ctx.beginPath();ctx.arc(540,92,43,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f7f8ef';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText('KPYF',540,102)}
+ ctx.textAlign='center';ctx.fillStyle='#476b4d';ctx.font='bold 24px Arial';ctx.fillText('KWARA PROGRESSIVE YOUTH FORUM',540,168);
+ ctx.fillStyle='#244b38';ctx.font='900 118px Arial';ctx.fillText('I AM',540,310);
+ let t=ctx.createLinearGradient(150,0,930,0);t.addColorStop(0,'#527b58');t.addColorStop(.5,'#789b78');t.addColorStop(1,'#b69a60');ctx.fillStyle=t;ctx.font='900 126px Arial';ctx.fillText('ATTENDING!',540,430);
+ ctx.fillStyle='#b69a60';ctx.font='bold 28px Arial';ctx.fillText('KY-DES 2027',540,486);
+ // portrait
+ ctx.save();ctx.shadowColor='#7ea982';ctx.shadowBlur=42;ctx.strokeStyle='#6f9674';ctx.lineWidth=13;ctx.beginPath();ctx.arc(540,690,190,0,Math.PI*2);ctx.stroke();ctx.restore();
+ if(photo){cover(photo,360,510,360,360)}else{ctx.fillStyle='#dce9da';ctx.beginPath();ctx.arc(540,690,180,0,Math.PI*2);ctx.fill();ctx.fillStyle='#35563b';ctx.font='bold 30px Arial';ctx.fillText('YOUR PHOTO',540,700)}
+ ctx.fillStyle='#b69a60';ctx.font='bold 24px Arial';ctx.fillText('PROUD PARTICIPANT',540,930);
+ let attendee=(nameInput.value.trim()||'YOUR NAME').toUpperCase();
+ ctx.fillStyle='#244b38';let size=attendee.length>25?43:attendee.length>17?51:62;ctx.font=`900 ${size}px Arial`;ctx.fillText(attendee,540,1005,940);
+ ctx.fillStyle='#496b50';ctx.font='bold 25px Arial';ctx.fillText('KWARA YOUTH DEMOCRATIC ENGAGEMENT SUMMIT',540,1072);
+ ctx.fillStyle='#244b38';ctx.font='italic 25px Arial';wrapText('Constructive Youth Engagement in the Democratic Process Ahead of the 2027 General Elections',540,1122,900,35,'italic 25px Arial','#fff');
+ ctx.strokeStyle='rgba(232,189,88,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(130,1200);ctx.lineTo(950,1200);ctx.stroke();
+ ctx.fillStyle='#8b7446';ctx.font='bold 30px Arial';ctx.fillText('6 JANUARY 2027  |  10:00 AM WAT',540,1250);
+ ctx.fillStyle='#496b50';ctx.font='22px Arial';ctx.fillText('VIRTUAL SUMMIT  •  BE PART OF THE CONVERSATION',540,1295);
+ ctx.fillStyle='#b69a60';ctx.font='bold 20px Arial';ctx.fillText("DON'T JUST ATTEND. BE PART OF THE MOVEMENT.",540,1330);
+}
+draw();
+photoInput.addEventListener('change',async e=>{if(e.target.files[0]){try{photo=await loadImage(e.target.files[0]);statusEl.textContent='Photograph loaded. Select Generate flyer.'}catch{statusEl.textContent='Could not load that image. Please try another file.'}}});
+logoInput.addEventListener('change',async e=>{if(e.target.files[0]){try{logo=await loadImage(e.target.files[0]);statusEl.textContent='Logo loaded. Select Generate flyer.'}catch{statusEl.textContent='Could not load that logo file.'}}});
+document.getElementById('generate').addEventListener('click',()=>{if(!nameInput.value.trim()){statusEl.textContent='Please enter your name first.';nameInput.focus();return}if(!photo){statusEl.textContent='Please upload your photograph first.';return}draw();generated=true;downloadBtn.disabled=false;shareBtn.disabled=false;statusEl.textContent='Your personalised KY-DES 2027 flyer is ready.'});
+downloadBtn.addEventListener('click',()=>{const a=document.createElement('a');a.download='KY-DES-2027-Attending-'+(nameInput.value.trim().replace(/[^a-z0-9]+/gi,'-')||'Participant')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+shareBtn.addEventListener('click',async()=>{try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));const file=new File([blob],'KY-DES-2027-Attendance.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'I am attending KY-DES 2027',text:'Join me at the Kwara Youth Democratic Engagement Summit on 6 January 2027.'})}else{statusEl.textContent='Direct image sharing is not supported here. Download the PNG and share it on your social platforms.'}}catch(err){if(err.name!=='AbortError')statusEl.textContent='Sharing was unavailable. Please download the flyer instead.'}});
+</script>
+</body>
+</html>
